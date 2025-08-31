@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Quiz Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 12px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    #sequence {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 15px 0;
+      letter-spacing: 8px;
+      color: #34d399;
+    }
+
+    input {
+      padding: 10px;
+      width: 80%;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+
+    #next-btn {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .stats {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <h2>Memory Quiz</h2>
+    <div id="quiz">
+      <p id="instruction">Memorize this sequence:</p>
+      <div id="sequence"></div>
+      <input type="text" id="user-input" placeholder="Enter sequence" style="display:none;">
+      <button id="check-btn" style="display:none;">Check</button>
+      <button id="next-btn">Next</button>
+      <div class="stats">
+        <p id="score-display">Score: 0</p>
+        <p id="mistakes-display">Mistakes: 0 / 3</p>
+      </div>
+    </div>
+    <div id="result" style="display:none;">
+      <h2>Game Over!</h2>
+      <p id="score"></p>
+      <button onclick="restartQuiz()">Restart</button>
+    </div>
+  </div>
+
+  <script>
+    let level = 1;
+    let score = 0;
+    let mistakes = 0;
+    let sequence = "";
+    let displayTime = 2000; // 2 seconds
+
+    const sequenceEl = document.getElementById("sequence");
+    const instructionEl = document.getElementById("instruction");
+    const userInput = document.getElementById("user-input");
+    const checkBtn = document.getElementById("check-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const resultEl = document.getElementById("result");
+    const quizEl = document.getElementById("quiz");
+    const scoreEl = document.getElementById("score");
+    const scoreDisplay = document.getElementById("score-display");
+    const mistakesDisplay = document.getElementById("mistakes-display");
+
+    function generateSequence(length) {
+      let chars = "0123456789";
+      let seq = "";
+      for (let i = 0; i < length; i++) {
+        seq += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return seq;
+    }
+
+    function startLevel() {
+      sequence = generateSequence(level + 2); // sequence grows with level
+      sequenceEl.textContent = sequence;
+      userInput.style.display = "none";
+      checkBtn.style.display = "none";
+      nextBtn.style.display = "none";
+      instructionEl.textContent = "Memorize this sequence:";
+
+      // Hide sequence after some time
+      setTimeout(() => {
+        sequenceEl.textContent = "";
+        instructionEl.textContent = "Now type the sequence:";
+        userInput.style.display = "inline-block";
+        checkBtn.style.display = "inline-block";
+      }, displayTime);
+    }
+
+    checkBtn.addEventListener("click", () => {
+      if (userInput.value === sequence) {
+        score++;
+        instructionEl.textContent = "Correct! 🎉";
+      } else {
+        mistakes++;
+        instructionEl.textContent = `Wrong! The sequence was ${sequence}`;
+      }
+      updateStats();
+
+      userInput.style.display = "none";
+      checkBtn.style.display = "none";
+
+      if (mistakes >= 3) {
+        showResult();
+      } else {
+        nextBtn.style.display = "inline-block";
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      level++;
+      userInput.value = "";
+      startLevel();
+    });
+
+    function updateStats() {
+      scoreDisplay.textContent = `Score: ${score}`;
+      mistakesDisplay.textContent = `Mistakes: ${mistakes} / 3`;
+    }
+
+    function showResult() {
+      quizEl.style.display = "none";
+      resultEl.style.display = "block";
+      scoreEl.textContent = `Final Score: ${score}. You made 3 mistakes.`;
+    }
+
+    function restartQuiz() {
+      level = 1;
+      score = 0;
+      mistakes = 0;
+      resultEl.style.display = "none";
+      quizEl.style.display = "block";
+      updateStats();
+      startLevel();
+    }
+
+    updateStats();
+    startLevel();
+  </script>
+
+</body>
+</html>
